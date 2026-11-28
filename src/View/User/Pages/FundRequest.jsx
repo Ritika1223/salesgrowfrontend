@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { API_BASE, API_CHAT, getApiOrigin } from "../../../config/api";
+import { API_BASE, API_AUTH, API_CHAT, getApiOrigin } from "../../../config/api";
 import { authJsonHeaders, getStoredAuthUser, getToken } from "../../../utils/auth";
 
 const DEMO_SCANNER = "/images/demo-scanner.svg";
@@ -26,6 +26,15 @@ export default function FundRequest() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [doneMessage, setDoneMessage] = useState("");
+  const [currentAmount, setCurrentAmount] = useState(0);
+
+  useEffect(() => {
+    if (!getToken()) return;
+    axios
+      .get(`${API_AUTH}/user/me`, { headers: authJsonHeaders() })
+      .then((res) => setCurrentAmount(Number(res.data?.user?.planAmount) || 0))
+      .catch(() => setCurrentAmount(0));
+  }, []);
 
   useEffect(() => {
     axios
@@ -88,6 +97,10 @@ export default function FundRequest() {
     }
   };
 
+  const paid = Number(amount);
+  const hasInvestment = currentAmount > 0;
+  const nextTotal = hasInvestment && Number.isFinite(paid) ? currentAmount + paid : paid;
+
   return (
     <div className="modern-plans-page">
       <div className="container-fluid">
@@ -97,9 +110,13 @@ export default function FundRequest() {
               <i className="bi bi-cash-coin"></i>
             </div>
             <div>
-              <h2 className="prox-live-navbar-title">Fund  Request</h2>
+              <h2 className="prox-live-navbar-title">
+                {hasInvestment ? "Top Up Investment" : "Fund Request"}
+              </h2>
               <p className="prox-live-navbar-subtitle">
-                Minimum $50. Amount must be a multiple of $50. ROI is 1% daily, Monday to Saturday, for 365 days, starting the day after the investment is accepted.
+                {hasInvestment
+                  ? `Your investment is $${currentAmount}. Add at least $50, in multiples of $50. After admin confirms payment, daily income uses the new total after 12:00 PM on the next income day.`
+                  : "Minimum $50. Amount must be a multiple of $50. ROI is 1% daily, Monday to Saturday, for 365 days, starting the day after the investment is accepted."}
               </p>
             </div>
           </div>
@@ -157,6 +174,9 @@ export default function FundRequest() {
                   required
                 />
               </div>
+              {hasInvestment && Number.isFinite(paid) && paid > 0 ? (
+                <p className="qr-text">New investment total: ${nextTotal}</p>
+              ) : null}
               <div className="form-group">
                 <label>Transaction ID</label>
                 <input
@@ -192,7 +212,7 @@ export default function FundRequest() {
               {error && <div className="wallet-error">{error}</div>}
               <div className="wallet-modal-actions">
                 <button type="submit" className="wallet-submit-btn" disabled={loading}>
-                  {loading ? "Submitting..." : "Submit to admin"}
+                  {loading ? "Submitting..." : hasInvestment ? "Submit top up" : "Submit to admin"}
                 </button>
               </div>
             </form>
