@@ -26,8 +26,8 @@ function sumIncomeReport(data) {
 
 function formatMoneyINR(n) {
   const v = Number(n);
-  if (Number.isNaN(v)) return "0";
-  return v.toLocaleString("en-IN");
+  if (Number.isNaN(v)) return "$0";
+  return `$${v.toLocaleString("en-IN")}`;
 }
 
 function titleCasePoolRank(rank) {
@@ -375,7 +375,7 @@ export default function Dashboard() {
                     <div>
                       <h3>Direct Income</h3>
                       <p className="stat-amount">
-                         {incomeReport?.DirectIncome ?? 0}
+                         {formatMoneyINR(incomeReport?.DirectIncome ?? 0)}
                       </p>
                       <p className="stat-text">
                         Referral bonus earned
@@ -498,7 +498,7 @@ export default function Dashboard() {
 
                     <div>
                       <h3>Withdrawable</h3>
-                      <p className="stat-amount"> 00</p>
+                      <p className="stat-amount">{formatMoneyINR(0)}</p>
                       <p className="stat-text">
                         Completed Withdrawal
                       </p>
@@ -535,7 +535,7 @@ export default function Dashboard() {
 
                 <p className="next-desc">
                   Invite a friend to join and unlock
-                  <b className="highlight-amount"> 75</b>
+                  <b className="highlight-amount"> $75</b>
                 </p>
 
               </div>
@@ -818,7 +818,7 @@ export default function Dashboard() {
                         </div>
                       </div>
                       <div className="rank-score">
-                        <img src="/images/icon2.png" className="w-30" /> {formatMoneyINR(row.totalEarning)}{" "}
+                        <img src="/images/" className="w-30" /> {formatMoneyINR(row.totalEarning)}{" "}
                         <small>earn</small>
                       </div>
                     </div>
